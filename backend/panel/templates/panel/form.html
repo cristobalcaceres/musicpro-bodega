@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="tarjeta formulario">
+  {% csrf_token %}
+  {% if ayuda %}<p class="nota">{{ ayuda }}</p>{% endif %}
+  {% for e in form.non_field_errors %}<div class="aviso error">{{ e }}</div>{% endfor %}
+  {% for campo in form %}
+  <label>{{ campo.label }}{% if campo.field.required %} *{% endif %}
+    {{ campo }}
+    {% for e in campo.errors %}<span class="error-campo">{{ e }}</span>{% endfor %}
+  </label>
+  {% endfor %}
+  <div class="acciones">
+    <button>Guardar</button>
+    {% if volver %}<a class="boton secundario" href="{% url 'panel:lista' volver %}">Cancelar</a>
+    {% else %}<a class="boton secundario" href="{% url volver_url %}">Cancelar</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

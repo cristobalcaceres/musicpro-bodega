@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Bodega Music Pro{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'panel/estilos.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="barra">
+  <a class="marca" href="{% url 'panel:inicio' %}">Bodega Music Pro</a>
+  <nav>
+    <a href="{% url 'panel:lista' 'productos' %}">Productos</a>
+    <a href="{% url 'panel:lista' 'categorias' %}">Categorías</a>
+    <a href="{% url 'panel:lista' 'proveedores' %}">Proveedores</a>
+    <a href="{% url 'panel:lista' 'sucursales' %}">Sucursales</a>
+    <a href="{% url 'panel:solicitudes' %}">Solicitudes</a>
+    <a href="{% url 'panel:movimientos' %}">Movimientos</a>
+    <a href="{% url 'panel:reportes' %}">Reportes</a>
+    {% if es_administrador %}<a href="{% url 'panel:usuarios' %}">Usuarios</a>{% endif %}
+  </nav>
+  <div class="sesion">
+    <span>{{ user.get_full_name|default:user.username }}</span>
+    <form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}<button class="secundario">Cerrar sesión</button></form>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% for m in messages %}<div class="aviso {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

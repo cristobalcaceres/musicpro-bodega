@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<h1>Reportes (Django ORM)</h1>
+<div class="reportes">
+  <aside class="tarjeta lista-reportes">
+    {% for num, nivel, pregunta, necesita, f in reportes %}
+    <a href="?n={{ num }}" class="{% if num == numero %}activo{% endif %}"><b>{{ num }}.</b> {{ pregunta }} <small>{{ nivel }}</small></a>
+    {% endfor %}
+  </aside>
+  <section class="tarjeta">
+    <p class="nota">Reporte {{ reporte.numero }} · {{ reporte.nivel }}</p>
+    <h2>{{ reporte.pregunta }}</h2>
+    {% if reporte.necesita %}
+    <form method="get" class="buscador">
+      <input type="hidden" name="n" value="{{ numero }}">
+      {% if "categoria" in reporte.necesita %}<select name="categoria">{% for c in categorias %}<option value="{{ c.pk }}" {% if c.pk == p.categoria %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>{% endif %}
+      {% if "proveedor" in reporte.necesita %}<select name="proveedor">{% for c in proveedores %}<option value="{{ c.pk }}" {% if c.pk == p.proveedor %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>{% endif %}
+      {% if "sucursal" in reporte.necesita %}<select name="sucursal">{% for c in sucursales %}<option value="{{ c.pk }}" {% if c.pk == p.sucursal %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>{% endif %}
+      {% if "solicitud" in reporte.necesita %}<select name="solicitud">{% for c in solicitudes_lista %}<option value="{{ c.pk }}" {% if c.pk == p.solicitud %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>{% endif %}
+      {% if "fechas" in reporte.necesita %}
+      <label class="en-linea">Desde <input type="date" name="desde" value="{{ p.desde|date:'Y-m-d' }}"></label>
+      <label class="en-linea">Hasta <input type="date" name="hasta" value="{{ p.hasta|date:'Y-m-d' }}"></label>
+      {% endif %}
+      <button class="secundario">Consultar</button>
+    </form>
+    {% endif %}
+    <table>
+      <tr>{% for c in reporte.columnas %}<th>{{ c }}</th>{% endfor %}</tr>
+      {% for fila in reporte.filas %}<tr>{% for v in fila %}<td>{{ v }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ reporte.columnas|length }}">Sin resultados.</td></tr>{% endfor %}
+    </table>
+    <p class="nota">{{ reporte.filas|length }} fila(s).</p>
+  </section>
+</div>
+{% endblock %}

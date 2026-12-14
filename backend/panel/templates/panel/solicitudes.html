@@ -1,0 +1,30 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Solicitudes de sucursales</h1>
+  <div class="acciones">
+    <form method="get" class="buscador">
+      <select name="estado"><option value="">Todos los estados</option>{% for k, v in estados %}<option value="{{ k }}" {% if k == estado %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      <select name="sucursal"><option value="">Todas las sucursales</option>{% for s in sucursales %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == sucursal %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <button class="secundario">Filtrar</button>
+    </form>
+    {% if es_operador %}<a class="boton" href="{% url 'panel:solicitud_crear' %}">+ Nueva</a>{% endif %}
+  </div>
+</div>
+<div class="tarjeta">
+  <table>
+    <tr><th>Código</th><th>Fecha</th><th>Sucursal</th><th>Origen</th><th>Unidades</th><th>Estado</th><th></th></tr>
+    {% for s in solicitudes %}
+    <tr>
+      <td>{{ s.codigo }}</td>
+      <td>{{ s.fecha|date:"d-m-Y H:i" }}</td>
+      <td>{{ s.sucursal }}</td>
+      <td>{% if s.referencia_sucursal %}MP Shop ({{ s.referencia_sucursal }}){% else %}Bodega{% endif %}</td>
+      <td>{{ s.unidades|default:0 }}</td>
+      <td><span class="estado {{ s.estado|lower }}">{{ s.get_estado_display }}</span></td>
+      <td><a class="boton mini" href="{% url 'panel:solicitud_detalle' s.pk %}">Ver</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="7">No hay solicitudes.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

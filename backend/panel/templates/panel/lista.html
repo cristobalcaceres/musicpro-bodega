@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>{{ conf.titulo }}</h1>
+  <div class="acciones">
+    <form method="get" class="buscador"><input name="q" value="{{ q }}" placeholder="Buscar"><button class="secundario">Buscar</button></form>
+    {% if es_operador %}<a class="boton" href="{% url 'panel:crear' entidad %}">+ Nuevo</a>{% endif %}
+  </div>
+</div>
+<div class="tarjeta">
+  <table>
+    <tr>{% for c in columnas %}<th>{{ c }}</th>{% endfor %}{% if es_operador %}<th></th>{% endif %}</tr>
+    {% for f in filas %}
+    <tr {% if f.critica %}class="critico"{% endif %}>
+      {% for v in f.valores %}<td>{{ v }}</td>{% endfor %}
+      {% if es_operador %}
+      <td class="botones">
+        <a class="boton mini" href="{% url 'panel:editar' entidad f.obj.pk %}">Editar</a>
+        <a class="boton mini peligro" href="{% url 'panel:eliminar' entidad f.obj.pk %}">Eliminar</a>
+      </td>
+      {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="{{ columnas|length|add:1 }}">No hay registros.</td></tr>
+    {% endfor %}
+  </table>
+  {% if entidad == "productos" %}<p class="nota">En rojo: productos con stock bajo el mínimo.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+db.sqlite3
+.env
+node_modules/
+dist/
+backend/config_bd.bat
+backend/instalado.ok
+GUIA_DEFENSA.md

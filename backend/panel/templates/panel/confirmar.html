@@ -1,0 +1,12 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<form method="post" class="tarjeta formulario">
+  {% csrf_token %}
+  <h1>¿Eliminar {{ objeto }}?</h1>
+  <p>Esta acción no se puede deshacer.</p>
+  <div class="acciones">
+    <button class="peligro">Sí, eliminar</button>
+    <a class="boton secundario" href="{% url 'panel:lista' volver %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

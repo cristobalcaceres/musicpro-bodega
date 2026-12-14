@@ -1,0 +1,40 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Solicitud {{ solicitud.codigo }} <span class="estado {{ solicitud.estado|lower }}">{{ solicitud.get_estado_display }}</span></h1>
+  <a class="boton secundario" href="{% url 'panel:solicitudes' %}">Volver</a>
+</div>
+<div class="tarjeta">
+  <p><b>Sucursal:</b> {{ solicitud.sucursal }} · <b>Fecha:</b> {{ solicitud.fecha|date:"d-m-Y H:i" }}
+  {% if solicitud.referencia_sucursal %} · <b>Viene de MP Shop:</b> {{ solicitud.referencia_sucursal }}{% endif %}</p>
+  {% if solicitud.observacion %}<p><b>Observación:</b> {{ solicitud.observacion }}</p>{% endif %}
+  {% if solicitud.numero_despacho %}<p><b>Despacho:</b> {{ solicitud.numero_despacho }} · {{ solicitud.transportista }} · {{ solicitud.despachado_en|date:"d-m-Y H:i" }}</p>{% endif %}
+  <table>
+    <tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Stock actual</th></tr>
+    {% for d in detalles %}
+    <tr><td>{{ d.producto.sku }}</td><td>{{ d.producto.nombre }}</td><td>{{ d.cantidad }}</td><td>{{ d.producto.stock }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% if es_operador and solicitud.estado == "PENDIENTE" or es_operador and solicitud.estado == "APROBADA" %}
+<div class="tarjeta acciones">
+  {% if solicitud.estado == "PENDIENTE" %}
+  <form method="post" action="{% url 'panel:solicitud_accion' solicitud.pk 'aprobar' %}">{% csrf_token %}<button>Aprobar</button></form>
+  {% endif %}
+  <form method="post" action="{% url 'panel:solicitud_accion' solicitud.pk 'despachar' %}" class="buscador">{% csrf_token %}
+    <input name="transportista" placeholder="Transportista" value="Transporte Music Pro">
+    <button>Despachar (descuenta stock)</button>
+  </form>
+  <form method="post" action="{% url 'panel:solicitud_accion' solicitud.pk 'rechazar' %}">{% csrf_token %}<button class="peligro">Rechazar</button></form>
+</div>
+{% endif %}
+{% if movimientos %}
+<div class="tarjeta">
+  <h2>Movimientos generados</h2>
+  <table>
+    <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr>
+    {% for m in movimientos %}<tr><td>{{ m.fecha|date:"d-m-Y H:i" }}</td><td>{{ m.producto.sku }}</td><td>{{ m.get_tipo_display }}</td><td>{{ m.cantidad }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

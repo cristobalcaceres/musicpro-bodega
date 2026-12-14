@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Movimientos de stock</h1>
+  <div class="acciones">
+    <form method="get" class="buscador">
+      <select name="tipo"><option value="">Entradas y salidas</option>{% for k, v in tipos %}<option value="{{ k }}" {% if k == tipo %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      <select name="producto"><option value="">Todos los productos</option>{% for p in productos %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == producto %}selected{% endif %}>{{ p.sku }} - {{ p.nombre }}</option>{% endfor %}</select>
+      <button class="secundario">Filtrar</button>
+    </form>
+    {% if es_operador %}<a class="boton" href="{% url 'panel:movimiento_crear' %}">+ Nuevo</a>{% endif %}
+  </div>
+</div>
+<div class="tarjeta">
+  <table>
+    <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th></tr>
+    {% for m in movimientos %}
+    <tr>
+      <td>{{ m.fecha|date:"d-m-Y H:i" }}</td>
+      <td>{{ m.producto.sku }} - {{ m.producto.nombre }}</td>
+      <td><span class="estado {{ m.tipo|lower }}">{{ m.get_tipo_display }}</span></td>
+      <td>{{ m.cantidad }}</td>
+      <td>{{ m.motivo }}</td>
+      <td>{{ m.usuario|default:"—" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6">No hay movimientos.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<h1>Nueva solicitud</h1>
+<form method="post" class="tarjeta formulario">
+  {% csrf_token %}
+  {% for campo in form %}
+  <label>{{ campo.label }}{{ campo }}{% for e in campo.errors %}<span class="error-campo">{{ e }}</span>{% endfor %}</label>
+  {% endfor %}
+  <h2>Productos</h2>
+  {{ formset.management_form }}
+  {% for e in formset.non_form_errors %}<div class="aviso error">{{ e }}</div>{% endfor %}
+  <table>
+    <tr><th>Producto</th><th>Cantidad</th></tr>
+    {% for f in formset %}
+    <tr>
+      <td>{{ f.id }}{{ f.producto }}{% for e in f.producto.errors %}<span class="error-campo">{{ e }}</span>{% endfor %}</td>
+      <td>{{ f.cantidad }}{% for e in f.cantidad.errors %}<span class="error-campo">{{ e }}</span>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="nota">Completa al menos una fila. Las filas vacías se ignoran.</p>
+  <div class="acciones">
+    <button>Crear solicitud</button>
+    <a class="boton secundario" href="{% url 'panel:solicitudes' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

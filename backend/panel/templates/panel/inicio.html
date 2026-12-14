@@ -1,0 +1,31 @@
+{% extends "panel/base.html" %}
+{% block contenido %}
+<h1>Hola, {{ user.get_full_name|default:user.username }}</h1>
+<p class="nota">Rol: {{ rol }}</p>
+<div class="indicadores">
+  <a class="tarjeta indicador" href="{% url 'panel:lista' 'productos' %}"><span>{{ total_productos }}</span>Productos</a>
+  <a class="tarjeta indicador alerta" href="{% url 'panel:reportes' %}?n=3"><span>{{ criticos }}</span>Bajo stock mínimo</a>
+  <a class="tarjeta indicador" href="{% url 'panel:solicitudes' %}?estado=PENDIENTE"><span>{{ pendientes }}</span>Solicitudes pendientes</a>
+  <a class="tarjeta indicador" href="{% url 'panel:reportes' %}?n=14"><span>{{ valor_inventario }}</span>Valor del inventario</a>
+</div>
+<div class="columnas">
+  <div class="tarjeta">
+    <h2>Últimas solicitudes</h2>
+    <table>
+      <tr><th>Código</th><th>Sucursal</th><th>Estado</th></tr>
+      {% for s in ultimas_solicitudes %}
+      <tr><td><a href="{% url 'panel:solicitud_detalle' s.pk %}">{{ s.codigo }}</a></td><td>{{ s.sucursal }}</td><td><span class="estado {{ s.estado|lower }}">{{ s.get_estado_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="3">Sin solicitudes</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="tarjeta">
+    <h2>Últimos movimientos</h2>
+    <table>
+      <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cant.</th></tr>
+      {% for m in ultimos_movimientos %}
+      <tr><td>{{ m.fecha|date:"d-m-Y" }}</td><td>{{ m.producto.sku }}</td><td><span class="estado {{ m.tipo|lower }}">{{ m.get_tipo_display }}</span></td><td>{{ m.cantidad }}</td></tr>
+      {% empty %}<tr><td colspan="4">Sin movimientos</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
